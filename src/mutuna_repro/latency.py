@@ -79,11 +79,24 @@ def valid_partitions(m_dim, k_dim, n_dim, params):
     for a_part in powers_of_two_up_to(max(1, m_dim)):
         if m_dim % a_part != 0:
             continue
+        p_m = m_dim // a_part
+        if m_dim >= params.block_m and p_m < params.block_m:
+            continue
         for b_part in powers_of_two_up_to(max(1, k_dim)):
             if k_dim % b_part != 0:
                 continue
+            if b_part > params.tiles_n:
+                continue
+            p_k = k_dim // b_part
+            if k_dim >= params.block_k and p_k < params.block_k:
+                continue
             for c_part in powers_of_two_up_to(max(1, n_dim)):
                 if n_dim % c_part != 0:
+                    continue
+                if a_part * c_part > params.tiles_m:
+                    continue
+                p_n = n_dim // c_part
+                if n_dim >= params.block_n and p_n < params.block_n:
                     continue
                 results.append((a_part, b_part, c_part))
     return results
@@ -101,11 +114,21 @@ def best_mapping(m_dim, k_dim, n_dim, dtype, params, previous=None, force_cascad
         compute = array_layer_cycles(
             m_dim, k_dim, n_dim, a_part, b_part, c_part, dtype, params, bias_relu=bias_relu
         )
+        mapping = (a_part, b_part, c_part)
+        slice_elements = (m_dim // a_part) * (k_dim // b_part)
+        if previous is None:
+            comm = dma_cycles(slice_elements, dtype_bits(dtype), 1, params)
+        elif force_cascade and a_part == previous[0] and c_part == 1 and previous[2] == 1:
+            comm = cascade_cycles(params)
+        else:
+            comm = dma_cycles(slice_elements, dtype_bits(dtype), distance_between(previous, mapping, params), params)
         tiles = a_part * b_part * c_part
-        candidate = (compute, tiles, (a_part, b_part, c_part))
+        candidate = (compute + comm, tiles, mapping, compute)
         if best is None or candidate < best:
             best = candidate
-    return best
+    if best is None:
+        return None
+    return (best[3], best[1], best[2])
 
 
 def distance_between(prev_mapping, mapping, params):

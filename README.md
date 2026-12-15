@@ -5,10 +5,9 @@ ACAP for Ultrafast AI Inference for Particle Detectors* (arXiv:2612.06529).
 
 The paper's central hardware results were measured on an AMD Versal VEK280
 ACAP board (AIE-ML array, 1.25 GHz AIE clock). No VEK280 is available for this
-reproduction, and all training/evaluation was executed on MoLab (a hosted
-marimo sandbox with an NVIDIA RTX PRO 6000 Blackwell GPU); this repository was
-only used to store code. The reproduction therefore separates two kinds of
-evidence:
+reproduction, so hardware claims are tested through the paper's own
+analytical latency model and software claims are tested directly by training.
+The reproduction therefore separates two kinds of evidence:
 
 1. **Software claims tested directly** — DeepSets jet tagging on JetClass
    (Hbb / Hcc vs QCD): the §7.1 baseline, particle-count scan (§7.3), INT8
@@ -20,6 +19,46 @@ evidence:
    baseline-vs-final latency predictions are compared with the paper's
    reported speedups under a sensitivity sweep of the overhead constants
    the paper does not tabulate numerically.
+
+## Outcomes (headline numbers)
+
+Observed on the JetClass subset described below (test split 7,500 jets/class,
+single seed; full tables in `results/SUMMARY.md`):
+
+- **Particles:** 64/jet matches 128 (Hbb rejection@50% 49.3 vs 49.0, Hcc 25.8
+  vs 24.8); 32/jet degrades Hbb to 0.84× — the paper's §7.3 thresholds reproduce.
+- **Quantization:** INT8 QAT is within 2% of FP32 (Hbb 1.02×, Hcc 0.98×);
+  PTQ INT2 collapses to chance — the paper's §7.2 finding reproduces.
+- **Distillation:** KD+QAT vs no-KD FP32 is Hbb 1.03× but Hcc 0.89×
+  (paper Fig. 17: 1.01/0.98) — reproduced for Hbb, not for Hcc.
+- **Latency model:** §3.2 worked example exact (288→48 cycles, 6×);
+  synthetic cascade-vs-DMA mean 1.42× (paper ablation 1.4×); final INT8 64p
+  predicted 858 ns vs paper 840 ns — but baseline→final speedup is only
+  3.2× vs the paper's ~15×, the one headline claim that does not reproduce
+  from the published model equations.
+
+## Architecture
+
+One experiment branch per claim, all sharing one fixed entry point
+(`python -m mutuna_repro.cli`, no arguments): each branch differs only in the
+default variant in `src/mutuna_repro/config.py`, so results are directly
+comparable across branches.
+
+- `data.py` — JetClass ROOT files → 17 per-particle features (pt-sorted,
+  masked, cached to a single `.npz`); stratified train/val/test splits.
+- `cli.py` — loads and standardizes tensors once (statistics from the
+  128-particle train split, then sliced per variant so every model sees
+  identical scaling), dispatches the branch's variant, writes
+  `results/<variant>.json`.
+- `model.py` + `train.py` — DeepSets student, transformer teacher,
+  fake-quantization layers, and the training loops (cross-entropy,
+  distillation, QAT fine-tuning).
+- `metrics.py` — background rejection at fixed signal efficiency, AUC, accuracy.
+- `latency.py` — pure-stdlib re-implementation of the §5 overhead-aware AIE
+  latency model: mapping search under cascade-consistency and AIE-row
+  constraints, worked-example checks, synthetic/realistic sweeps, and a
+  labelled post-hoc calibration against the paper's latency anchors.
+- `plots.py` — figures generated from the results JSONs.
 
 ## What is reproduced, claim by claim
 
@@ -84,7 +123,7 @@ src/mutuna_repro/
 
 ## Running
 
-All compute for this reproduction ran in MoLab (no local execution):
+Each variant runs through the same fixed entry point:
 
 ```bash
 pip install -e .
@@ -98,8 +137,7 @@ python -m mutuna_repro.cli --variant make_plots
 ```
 
 Results are written to `results/<variant>.json`; figures to
-`results/figures/`. The full report (paper numbers vs observed numbers,
-sample sizes, scoring, runtime, figures) is in the project artifacts
-directory of the OpenResearch project that produced this repository; the
-headline numbers are also summarised in `results/SUMMARY.md` once
-generated.
+`results/figures/`. Headline numbers are summarised in
+`results/SUMMARY.md`; the full claim-by-claim report (paper numbers vs
+observed numbers, sample sizes, scoring, runtimes, figures, verdicts) is
+in the project artifacts directory of the producing OpenResearch project.

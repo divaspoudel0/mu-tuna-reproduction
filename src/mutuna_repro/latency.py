@@ -118,11 +118,9 @@ def estimate_sequence(layers, dtype, params, mode):
     mappings = []
     total = 0
     previous = None
-    first_input_elements = layers[0][0] * layers[0][1]
-    total += dma_cycles(first_input_elements, dtype_bits(dtype), 1, params)
     for index, (m_dim, k_dim, n_dim) in enumerate(layers):
         best = None
-        if mode == "cascade" and index > 0:
+        if mode == "cascade":
             best = best_mapping(m_dim, k_dim, n_dim, dtype, params, previous=previous, force_cascade=True)
         if best is None:
             best = best_mapping(m_dim, k_dim, n_dim, dtype, params)
@@ -137,8 +135,8 @@ def estimate_sequence(layers, dtype, params, mode):
                 comm_cycles = cascade_cycles(params)
                 comm_mode = "cascade"
             else:
-                elements = layers[index - 1][0] * layers[index - 1][2]
-                comm_cycles = dma_cycles(elements, dtype_bits(dtype), distance_between(previous, mapping, params), params)
+                slice_elements = (m_dim // mapping[0]) * (k_dim // mapping[1])
+                comm_cycles = dma_cycles(slice_elements, dtype_bits(dtype), distance_between(previous, mapping, params), params)
                 comm_mode = "dma"
             total += comm_cycles
         mappings.append(
@@ -152,8 +150,14 @@ def estimate_sequence(layers, dtype, params, mode):
             }
         )
         previous = mapping
+    first_mapping = mappings[0]["mapping"]
+    first_m, first_k, first_n = layers[0]
+    input_slice = (first_m // first_mapping[0]) * (first_k // first_mapping[1])
+    total += dma_cycles(input_slice, dtype_bits(dtype), 1, params)
+    last_mapping = mappings[-1]["mapping"]
     last_m, last_k, last_n = layers[-1]
-    total += dma_cycles(last_m * last_n, dtype_bits(dtype), 1, params)
+    output_slice = (last_m // last_mapping[0]) * (last_n // last_mapping[2])
+    total += dma_cycles(output_slice, dtype_bits(dtype), 1, params)
     return {
         "cycles": int(total),
         "ns": float(total / params.freq_ghz),

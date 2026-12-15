@@ -48,5 +48,5 @@ VARIANTS = {
     "make_plots": Variant(name="make_plots"),
 }
 
-DEFAULT_VARIANT = "baseline"
+DEFAULT_VARIANT = "quant"
 DATA = DataConfig()

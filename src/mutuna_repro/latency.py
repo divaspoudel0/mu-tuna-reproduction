@@ -121,28 +121,36 @@ def estimate_sequence(layers, dtype, params, mode):
     first_input_elements = layers[0][0] * layers[0][1]
     total += dma_cycles(first_input_elements, dtype_bits(dtype), 1, params)
     for index, (m_dim, k_dim, n_dim) in enumerate(layers):
+        best = None
         if mode == "cascade" and index > 0:
             best = best_mapping(m_dim, k_dim, n_dim, dtype, params, previous=previous, force_cascade=True)
-        else:
+        if best is None:
             best = best_mapping(m_dim, k_dim, n_dim, dtype, params)
         if best is None:
             return None
         compute, tiles, mapping = best
         total += compute
+        comm_cycles = 0
+        comm_mode = "none"
+        if index > 0:
+            if mode == "cascade" and mapping[0] == previous[0] and mapping[2] == 1 and previous[2] == 1:
+                comm_cycles = cascade_cycles(params)
+                comm_mode = "cascade"
+            else:
+                elements = layers[index - 1][0] * layers[index - 1][2]
+                comm_cycles = dma_cycles(elements, dtype_bits(dtype), distance_between(previous, mapping, params), params)
+                comm_mode = "dma"
+            total += comm_cycles
         mappings.append(
             {
                 "layer": [m_dim, k_dim, n_dim],
                 "mapping": list(mapping),
                 "tiles": tiles,
                 "compute_cycles": compute,
+                "comm_cycles_from_previous": comm_cycles,
+                "comm_mode_from_previous": comm_mode,
             }
         )
-        if index > 0:
-            if mode == "cascade" and mapping[0] == previous[0] and mapping[2] == 1 and previous[2] == 1:
-                total += cascade_cycles(params)
-            else:
-                elements = layers[index - 1][0] * layers[index - 1][2]
-                total += dma_cycles(elements, dtype_bits(dtype), distance_between(previous, mapping, params), params)
         previous = mapping
     last_m, last_k, last_n = layers[-1]
     total += dma_cycles(last_m * last_n, dtype_bits(dtype), 1, params)
@@ -170,7 +178,7 @@ def deepsets_layers(max_particles, input_dim, phi, rho, num_classes=3):
     return layers
 
 
-EXAMPLE_32_DMA_CYCLES = 32 + 64 + 128 + 128
+EXAMPLE_32_DMA_CYCLES = 32 + max(64, 128) + 128
 EXAMPLE_32_CASCADE_CYCLES = 32 + 8 + 8
 
 

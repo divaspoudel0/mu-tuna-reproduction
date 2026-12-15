@@ -55,7 +55,7 @@ def make_plots(results_dir):
         ax.set_xticks(list(x_positions))
         ax.set_xticklabels([label for label, _ in available], rotation=30, ha="right")
         ax.set_ylabel("Background rejection at 50% signal efficiency")
-        ax.set_title("Jet tagging rejection (JetClass subset, MoLab)")
+        ax.set_title("Jet tagging rejection (JetClass subset)")
         ax.legend()
         fig.tight_layout()
         path = figures_dir / "rejection_comparison.png"

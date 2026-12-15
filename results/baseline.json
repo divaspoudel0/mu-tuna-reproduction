@@ -1,0 +1,60 @@
+{
+  "config": {
+    "epochs": 12,
+    "max_particles": 128,
+    "phi": [
+      64,
+      64,
+      64
+    ],
+    "precision": "fp32",
+    "rho": [
+      32,
+      32
+    ],
+    "teacher": "none"
+  },
+  "counts": {
+    "test": 22500,
+    "train": 135000,
+    "val": 22500
+  },
+  "device": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "macs": 1191008,
+  "metrics": {
+    "accuracy": 0.7022666666666667,
+    "hbb_vs_qcd": {
+      "auc": 0.9506378311111111,
+      "n_background": 7500,
+      "n_signal": 7500,
+      "rejection_at_30pct": 129.3103448275862,
+      "rejection_at_50pct": 49.01960784313725
+    },
+    "hcc_vs_qcd": {
+      "auc": 0.9303416711111111,
+      "n_background": 7500,
+      "n_signal": 7500,
+      "rejection_at_30pct": 53.9568345323741,
+      "rejection_at_50pct": 24.752475247524753
+    }
+  },
+  "parameters": 12707,
+  "runtime_seconds": 8.711211681365967,
+  "seed": 17,
+  "train_losses": [
+    0.7940662954792832,
+    0.6826334728887586,
+    0.6647976645917604,
+    0.6541411088723125,
+    0.6478440023281358,
+    0.6444167418010307,
+    0.6395941564079487,
+    0.6353362487121061,
+    0.6315351916533528,
+    0.6290562762455507,
+    0.6271144795146856,
+    0.626331908233238
+  ],
+  "train_seconds": 4.974275350570679,
+  "variant": "baseline"
+}

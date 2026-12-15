@@ -1,0 +1,228 @@
+{
+  "config": {
+    "epochs": 8,
+    "max_particles": 64,
+    "phi": [
+      64,
+      64,
+      64
+    ],
+    "precision": "quant_study",
+    "rho": [
+      32,
+      32
+    ],
+    "teacher": "none"
+  },
+  "counts": {
+    "test": 22500,
+    "train": 135000,
+    "val": 22500
+  },
+  "device": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "macs": 597088,
+  "metrics": {
+    "accuracy": 0.6888888888888889,
+    "hbb_vs_qcd": {
+      "auc": 0.94440768,
+      "n_background": 7500,
+      "n_signal": 7500,
+      "rejection_at_30pct": 119.04761904761905,
+      "rejection_at_50pct": 38.265306122448976
+    },
+    "hcc_vs_qcd": {
+      "auc": 0.9278620533333334,
+      "n_background": 7500,
+      "n_signal": 7500,
+      "rejection_at_30pct": 55.97014925373134,
+      "rejection_at_50pct": 24.67105263157895
+    }
+  },
+  "metrics_fp32": {
+    "accuracy": 0.6885333333333333,
+    "hbb_vs_qcd": {
+      "auc": 0.9447061866666666,
+      "n_background": 7500,
+      "n_signal": 7500,
+      "rejection_at_30pct": 113.63636363636363,
+      "rejection_at_50pct": 37.688442211055275
+    },
+    "hcc_vs_qcd": {
+      "auc": 0.9285939022222223,
+      "n_background": 7500,
+      "n_signal": 7500,
+      "rejection_at_30pct": 55.147058823529406,
+      "rejection_at_50pct": 25.167785234899327
+    }
+  },
+  "parameters": 12707,
+  "ptq_metrics": {
+    "2": {
+      "accuracy": 0.3335111111111111,
+      "hbb_vs_qcd": {
+        "auc": 0.5104032,
+        "n_background": 7500,
+        "n_signal": 7500,
+        "rejection_at_30pct": 1.2054001928640308,
+        "rejection_at_50pct": 1.2054001928640308
+      },
+      "hcc_vs_qcd": {
+        "auc": 0.5190735822222222,
+        "n_background": 7500,
+        "n_signal": 7500,
+        "rejection_at_30pct": 1.2054001928640308,
+        "rejection_at_50pct": 1.2054001928640308
+      }
+    },
+    "4": {
+      "accuracy": 0.5959111111111111,
+      "hbb_vs_qcd": {
+        "auc": 0.88930432,
+        "n_background": 7500,
+        "n_signal": 7500,
+        "rejection_at_30pct": 42.857142857142854,
+        "rejection_at_50pct": 15.957446808510639
+      },
+      "hcc_vs_qcd": {
+        "auc": 0.8746612444444445,
+        "n_background": 7500,
+        "n_signal": 7500,
+        "rejection_at_30pct": 22.658610271903324,
+        "rejection_at_50pct": 13.066202090592336
+      }
+    },
+    "8": {
+      "accuracy": 0.6867555555555556,
+      "hbb_vs_qcd": {
+        "auc": 0.94433312,
+        "n_background": 7500,
+        "n_signal": 7500,
+        "rejection_at_30pct": 117.1875,
+        "rejection_at_50pct": 37.688442211055275
+      },
+      "hcc_vs_qcd": {
+        "auc": 0.9287029866666666,
+        "n_background": 7500,
+        "n_signal": 7500,
+        "rejection_at_30pct": 58.13953488372093,
+        "rejection_at_50pct": 24.834437086092716
+      }
+    }
+  },
+  "runtime_seconds": 9.933205127716064,
+  "seed": 17,
+  "stages": [
+    {
+      "metrics": {
+        "accuracy": 0.6885333333333333,
+        "hbb_vs_qcd": {
+          "auc": 0.9447061866666666,
+          "n_background": 7500,
+          "n_signal": 7500,
+          "rejection_at_30pct": 113.63636363636363,
+          "rejection_at_50pct": 37.688442211055275
+        },
+        "hcc_vs_qcd": {
+          "auc": 0.9285939022222223,
+          "n_background": 7500,
+          "n_signal": 7500,
+          "rejection_at_30pct": 55.147058823529406,
+          "rejection_at_50pct": 25.167785234899327
+        }
+      },
+      "stage": "fp32"
+    },
+    {
+      "metrics": {
+        "accuracy": 0.6867555555555556,
+        "hbb_vs_qcd": {
+          "auc": 0.94433312,
+          "n_background": 7500,
+          "n_signal": 7500,
+          "rejection_at_30pct": 117.1875,
+          "rejection_at_50pct": 37.688442211055275
+        },
+        "hcc_vs_qcd": {
+          "auc": 0.9287029866666666,
+          "n_background": 7500,
+          "n_signal": 7500,
+          "rejection_at_30pct": 58.13953488372093,
+          "rejection_at_50pct": 24.834437086092716
+        }
+      },
+      "stage": "ptq_int8"
+    },
+    {
+      "metrics": {
+        "accuracy": 0.5959111111111111,
+        "hbb_vs_qcd": {
+          "auc": 0.88930432,
+          "n_background": 7500,
+          "n_signal": 7500,
+          "rejection_at_30pct": 42.857142857142854,
+          "rejection_at_50pct": 15.957446808510639
+        },
+        "hcc_vs_qcd": {
+          "auc": 0.8746612444444445,
+          "n_background": 7500,
+          "n_signal": 7500,
+          "rejection_at_30pct": 22.658610271903324,
+          "rejection_at_50pct": 13.066202090592336
+        }
+      },
+      "stage": "ptq_int4"
+    },
+    {
+      "metrics": {
+        "accuracy": 0.3335111111111111,
+        "hbb_vs_qcd": {
+          "auc": 0.5104032,
+          "n_background": 7500,
+          "n_signal": 7500,
+          "rejection_at_30pct": 1.2054001928640308,
+          "rejection_at_50pct": 1.2054001928640308
+        },
+        "hcc_vs_qcd": {
+          "auc": 0.5190735822222222,
+          "n_background": 7500,
+          "n_signal": 7500,
+          "rejection_at_30pct": 1.2054001928640308,
+          "rejection_at_50pct": 1.2054001928640308
+        }
+      },
+      "stage": "ptq_int2"
+    },
+    {
+      "metrics": {
+        "accuracy": 0.6888888888888889,
+        "hbb_vs_qcd": {
+          "auc": 0.94440768,
+          "n_background": 7500,
+          "n_signal": 7500,
+          "rejection_at_30pct": 119.04761904761905,
+          "rejection_at_50pct": 38.265306122448976
+        },
+        "hcc_vs_qcd": {
+          "auc": 0.9278620533333334,
+          "n_background": 7500,
+          "n_signal": 7500,
+          "rejection_at_30pct": 55.97014925373134,
+          "rejection_at_50pct": 24.67105263157895
+        }
+      },
+      "stage": "qat_int8"
+    }
+  ],
+  "train_losses": [
+    0.8089978708462282,
+    0.6966342162905317,
+    0.6769502210346136,
+    0.665125974651539,
+    0.657432488645568,
+    0.6517122363050779,
+    0.6482122876878941,
+    0.6465315322081248
+  ],
+  "train_seconds": 6.273029088973999,
+  "variant": "quant"
+}

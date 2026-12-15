@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mutuna-reproduction"
+version = "1.0.0"
+description = "Claim-by-claim reproduction of arXiv:2612.06529 (mu-TUNA) on JetClass subsets with an analytical AIE latency model"
+requires-python = ">=3.11"
+dependencies = [
+    "awkward>=2.6",
+    "matplotlib>=3.8",
+    "numpy>=1.26",
+    "torch>=2.2",
+    "uproot>=5.3",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]

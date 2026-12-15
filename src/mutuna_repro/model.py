@@ -35,14 +35,14 @@ class QuantLinear(nn.Module):
         return nn.functional.linear(inp, weight, self.linear.bias)
 
 
-def make_mlp(widths, weight_bits=0, activation_bits=0, final=False):
+def make_mlp(widths, weight_bits=0, activation_bits=0):
     layers = []
     dims = widths
     for index in range(len(dims) - 1):
         layers.append(
             QuantLinear(dims[index], dims[index + 1], weight_bits, activation_bits)
         )
-        if final or index < len(dims) - 2:
+        if index < len(dims) - 2:
             layers.append(nn.ReLU())
     return nn.Sequential(*layers)
 
@@ -61,7 +61,7 @@ class DeepSets(nn.Module):
         phi_widths = (input_dim,) + tuple(phi)
         self.phi = make_mlp(phi_widths, weight_bits, activation_bits)
         rho_widths = (phi[-1],) + tuple(rho) + (num_classes,)
-        self.rho = make_mlp(rho_widths, weight_bits, activation_bits, final=True)
+        self.rho = make_mlp(rho_widths, weight_bits, activation_bits)
         self.num_classes = num_classes
 
     def forward(self, x, mask):

@@ -54,9 +54,13 @@ evidence:
 - **Latency model**: overhead constants ($L_o$, $L_{epi}$, $L_{init}$,
   $L_{cas}$) are not given numerically in the paper, and the per-layer
   $P_M > 2B_M$ restriction of §5.2 cannot apply to the $M{=}1$ ρ layers, so
-  partitions are restricted only by divisibility there. Mapping search is
-  per-layer greedy subject to the cascade-consistency condition
-  ($A = A'$, $C = C' = 1$); the joint tile-budget constraint
+  partitions are restricted only by divisibility there. In Eq. (5),
+  `DATA_SIZE` is interpreted as the per-tile slice transferred on the
+  longest DMA connection (tiles transfer slices in parallel), not the full
+  activation matrix. Mapping search is per-layer greedy subject to the
+  cascade-consistency condition ($A = A'$, $C = C' = 1$, with DMA fallback
+  where a cascade-consistent mapping does not exist, e.g. at the global
+  aggregation boundary); the joint tile-budget constraint
   $\sum A_iB_iC_i \le 304$ and PLIO constraint are reported in the mappings
   but not enforced jointly.
 - **Single-AIE / synthetic / realistic-workload measured latencies**

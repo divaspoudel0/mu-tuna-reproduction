@@ -1,0 +1,813 @@
+{
+  "baseline_fp32_dma_128p": {
+    "cycles": 3483,
+    "dtype": "fp32",
+    "mappings": [
+      {
+        "comm_cycles_from_previous": 0,
+        "comm_mode_from_previous": "none",
+        "compute_cycles": 544,
+        "layer": [
+          128,
+          17,
+          64
+        ],
+        "mapping": [
+          8,
+          1,
+          1
+        ],
+        "tiles": 8
+      },
+      {
+        "comm_cycles_from_previous": 194,
+        "comm_mode_from_previous": "dma",
+        "compute_cycles": 505,
+        "layer": [
+          128,
+          64,
+          64
+        ],
+        "mapping": [
+          8,
+          8,
+          1
+        ],
+        "tiles": 64
+      },
+      {
+        "comm_cycles_from_previous": 222,
+        "comm_mode_from_previous": "dma",
+        "compute_cycles": 505,
+        "layer": [
+          128,
+          64,
+          64
+        ],
+        "mapping": [
+          8,
+          8,
+          1
+        ],
+        "tiles": 64
+      },
+      {
+        "comm_cycles_from_previous": 138,
+        "comm_mode_from_previous": "dma",
+        "compute_cycles": 356,
+        "layer": [
+          1,
+          128,
+          64
+        ],
+        "mapping": [
+          1,
+          4,
+          1
+        ],
+        "tiles": 4
+      },
+      {
+        "comm_cycles_from_previous": 86,
+        "comm_mode_from_previous": "dma",
+        "compute_cycles": 198,
+        "layer": [
+          1,
+          64,
+          32
+        ],
+        "mapping": [
+          1,
+          2,
+          1
+        ],
+        "tiles": 2
+      },
+      {
+        "comm_cycles_from_previous": 62,
+        "comm_mode_from_previous": "dma",
+        "compute_cycles": 134,
+        "layer": [
+          1,
+          32,
+          32
+        ],
+        "mapping": [
+          1,
+          2,
+          1
+        ],
+        "tiles": 2
+      },
+      {
+        "comm_cycles_from_previous": 62,
+        "comm_mode_from_previous": "dma",
+        "compute_cycles": 134,
+        "layer": [
+          1,
+          32,
+          3
+        ],
+        "mapping": [
+          1,
+          2,
+          1
+        ],
+        "tiles": 2
+      }
+    ],
+    "mode": "dma",
+    "ns": 2786.4,
+    "seconds": 2.7864e-06
+  },
+  "baseline_to_final_speedup": 3.246039142590867,
+  "calibration_best_fit_to_paper_anchors": {
+    "baseline_ns": 6656.8,
+    "final_ns": 920.0,
+    "fp32_cycles_per_block": 16,
+    "l_epi": 0,
+    "l_init": 200,
+    "l_o": 0,
+    "log_error_sum": 0.6802395393896441,
+    "speedup": 7.235652173913044
+  },
+  "cascade_vs_dma_final_speedup": 1.2907735321528426,
+  "final_int8_cascade_64p": {
+    "cycles": 1073,
+    "dtype": "int8",
+    "mappings": [
+      {
+        "comm_cycles_from_previous": 0,
+        "comm_mode_from_previous": "none",
+        "compute_cycles": 148,
+        "layer": [
+          64,
+          17,
+          64
+        ],
+        "mapping": [
+          8,
+          1,
+          1
+        ],
+        "tiles": 8
+      },
+      {
+        "comm_cycles_from_previous": 6,
+        "comm_mode_from_previous": "cascade",
+        "compute_cycles": 195,
+        "layer": [
+          64,
+          64,
+          64
+        ],
+        "mapping": [
+          8,
+          2,
+          1
+        ],
+        "tiles": 16
+      },
+      {
+        "comm_cycles_from_previous": 6,
+        "comm_mode_from_previous": "cascade",
+        "compute_cycles": 195,
+        "layer": [
+          64,
+          64,
+          64
+        ],
+        "mapping": [
+          8,
+          2,
+          1
+        ],
+        "tiles": 16
+      },
+      {
+        "comm_cycles_from_previous": 86,
+        "comm_mode_from_previous": "dma",
+        "compute_cycles": 87,
+        "layer": [
+          1,
+          64,
+          64
+        ],
+        "mapping": [
+          1,
+          1,
+          1
+        ],
+        "tiles": 1
+      },
+      {
+        "comm_cycles_from_previous": 6,
+        "comm_mode_from_previous": "cascade",
+        "compute_cycles": 87,
+        "layer": [
+          1,
+          64,
+          32
+        ],
+        "mapping": [
+          1,
+          1,
+          1
+        ],
+        "tiles": 1
+      },
+      {
+        "comm_cycles_from_previous": 6,
+        "comm_mode_from_previous": "cascade",
+        "compute_cycles": 71,
+        "layer": [
+          1,
+          32,
+          32
+        ],
+        "mapping": [
+          1,
+          1,
+          1
+        ],
+        "tiles": 1
+      },
+      {
+        "comm_cycles_from_previous": 6,
+        "comm_mode_from_previous": "cascade",
+        "compute_cycles": 71,
+        "layer": [
+          1,
+          32,
+          3
+        ],
+        "mapping": [
+          1,
+          1,
+          1
+        ],
+        "tiles": 1
+      }
+    ],
+    "mode": "cascade",
+    "ns": 858.4,
+    "seconds": 8.584e-07
+  },
+  "final_int8_dma_64p": {
+    "cycles": 1385,
+    "dtype": "int8",
+    "mappings": [
+      {
+        "comm_cycles_from_previous": 0,
+        "comm_mode_from_previous": "none",
+        "compute_cycles": 148,
+        "layer": [
+          64,
+          17,
+          64
+        ],
+        "mapping": [
+          8,
+          1,
+          1
+        ],
+        "tiles": 8
+      },
+      {
+        "comm_cycles_from_previous": 82,
+        "comm_mode_from_previous": "dma",
+        "compute_cycles": 201,
+        "layer": [
+          64,
+          64,
+          64
+        ],
+        "mapping": [
+          8,
+          4,
+          1
+        ],
+        "tiles": 32
+      },
+      {
+        "comm_cycles_from_previous": 94,
+        "comm_mode_from_previous": "dma",
+        "compute_cycles": 201,
+        "layer": [
+          64,
+          64,
+          64
+        ],
+        "mapping": [
+          8,
+          4,
+          1
+        ],
+        "tiles": 32
+      },
+      {
+        "comm_cycles_from_previous": 94,
+        "comm_mode_from_previous": "dma",
+        "compute_cycles": 87,
+        "layer": [
+          1,
+          64,
+          64
+        ],
+        "mapping": [
+          1,
+          1,
+          1
+        ],
+        "tiles": 1
+      },
+      {
+        "comm_cycles_from_previous": 54,
+        "comm_mode_from_previous": "dma",
+        "compute_cycles": 87,
+        "layer": [
+          1,
+          64,
+          32
+        ],
+        "mapping": [
+          1,
+          1,
+          1
+        ],
+        "tiles": 1
+      },
+      {
+        "comm_cycles_from_previous": 46,
+        "comm_mode_from_previous": "dma",
+        "compute_cycles": 71,
+        "layer": [
+          1,
+          32,
+          32
+        ],
+        "mapping": [
+          1,
+          1,
+          1
+        ],
+        "tiles": 1
+      },
+      {
+        "comm_cycles_from_previous": 46,
+        "comm_mode_from_previous": "dma",
+        "compute_cycles": 71,
+        "layer": [
+          1,
+          32,
+          3
+        ],
+        "mapping": [
+          1,
+          1,
+          1
+        ],
+        "tiles": 1
+      }
+    ],
+    "mode": "dma",
+    "ns": 1108.0,
+    "seconds": 1.108e-06
+  },
+  "params": {
+    "block": [
+      4,
+      8,
+      8
+    ],
+    "freq_ghz": 1.25,
+    "l_cas_gap": 6,
+    "l_epi": 8,
+    "l_init": 30,
+    "l_o": 40,
+    "plio": 8,
+    "tiles": [
+      8,
+      38
+    ]
+  },
+  "particle_threshold": [
+    {
+      "cycles": 826,
+      "particles": 16,
+      "predicted_ns": 660.8
+    },
+    {
+      "cycles": 854,
+      "particles": 32,
+      "predicted_ns": 683.2
+    },
+    {
+      "cycles": 1073,
+      "particles": 64,
+      "predicted_ns": 858.4
+    },
+    {
+      "cycles": 1470,
+      "particles": 128,
+      "predicted_ns": 1176.0
+    }
+  ],
+  "realistic_mean_speedup": 1.3981765433679099,
+  "realistic_workloads": [
+    {
+      "cascade_ns": 528.8,
+      "dma_ns": 812.8,
+      "name": "JSC-M",
+      "speedup": 1.5370650529500758
+    },
+    {
+      "cascade_ns": 850.4,
+      "dma_ns": 1196.8,
+      "name": "JSC-XL",
+      "speedup": 1.407337723424271
+    },
+    {
+      "cascade_ns": 1481.6,
+      "dma_ns": 2077.6,
+      "name": "JSC-XL-d",
+      "speedup": 1.402267818574514
+    },
+    {
+      "cascade_ns": 489.6,
+      "dma_ns": 667.2,
+      "name": "DeepSets-32",
+      "speedup": 1.3627450980392157
+    },
+    {
+      "cascade_ns": 817.6,
+      "dma_ns": 1041.6,
+      "name": "DeepSets-64",
+      "speedup": 1.2739726027397258
+    },
+    {
+      "cascade_ns": 612.8,
+      "dma_ns": 904.0,
+      "name": "DeepSets-32-d",
+      "speedup": 1.4751958224543082
+    },
+    {
+      "cascade_ns": 1139.2,
+      "dma_ns": 1513.6,
+      "name": "DeepSets-64-d",
+      "speedup": 1.3286516853932584
+    }
+  ],
+  "runtime_seconds": 0.29566335678100586,
+  "sensitivity": [
+    {
+      "baseline_ns": 1716.0,
+      "final_ns": 512.0,
+      "fp32_cycles_per_block": 2,
+      "l_epi": 0,
+      "l_o": 0,
+      "speedup": 3.3515625
+    },
+    {
+      "baseline_ns": 2266.4,
+      "final_ns": 512.0,
+      "fp32_cycles_per_block": 4,
+      "l_epi": 0,
+      "l_o": 0,
+      "speedup": 4.4265625
+    },
+    {
+      "baseline_ns": 3367.2,
+      "final_ns": 512.0,
+      "fp32_cycles_per_block": 8,
+      "l_epi": 0,
+      "l_o": 0,
+      "speedup": 6.5765625
+    },
+    {
+      "baseline_ns": 2012.0,
+      "final_ns": 634.4,
+      "fp32_cycles_per_block": 2,
+      "l_epi": 8,
+      "l_o": 0,
+      "speedup": 3.171500630517024
+    },
+    {
+      "baseline_ns": 2562.4,
+      "final_ns": 634.4,
+      "fp32_cycles_per_block": 4,
+      "l_epi": 8,
+      "l_o": 0,
+      "speedup": 4.039092055485498
+    },
+    {
+      "baseline_ns": 3663.2,
+      "final_ns": 634.4,
+      "fp32_cycles_per_block": 8,
+      "l_epi": 8,
+      "l_o": 0,
+      "speedup": 5.7742749054224465
+    },
+    {
+      "baseline_ns": 2556.0,
+      "final_ns": 864.8,
+      "fp32_cycles_per_block": 2,
+      "l_epi": 24,
+      "l_o": 0,
+      "speedup": 2.9555966697502316
+    },
+    {
+      "baseline_ns": 3106.4,
+      "final_ns": 864.8,
+      "fp32_cycles_per_block": 4,
+      "l_epi": 24,
+      "l_o": 0,
+      "speedup": 3.59204440333025
+    },
+    {
+      "baseline_ns": 4207.2,
+      "final_ns": 864.8,
+      "fp32_cycles_per_block": 8,
+      "l_epi": 24,
+      "l_o": 0,
+      "speedup": 4.864939870490287
+    },
+    {
+      "baseline_ns": 1940.0,
+      "final_ns": 736.0,
+      "fp32_cycles_per_block": 2,
+      "l_epi": 0,
+      "l_o": 40,
+      "speedup": 2.635869565217391
+    },
+    {
+      "baseline_ns": 2490.4,
+      "final_ns": 736.0,
+      "fp32_cycles_per_block": 4,
+      "l_epi": 0,
+      "l_o": 40,
+      "speedup": 3.383695652173913
+    },
+    {
+      "baseline_ns": 3591.2,
+      "final_ns": 736.0,
+      "fp32_cycles_per_block": 8,
+      "l_epi": 0,
+      "l_o": 40,
+      "speedup": 4.879347826086956
+    },
+    {
+      "baseline_ns": 2236.0,
+      "final_ns": 858.4,
+      "fp32_cycles_per_block": 2,
+      "l_epi": 8,
+      "l_o": 40,
+      "speedup": 2.604846225535881
+    },
+    {
+      "baseline_ns": 2786.4,
+      "final_ns": 858.4,
+      "fp32_cycles_per_block": 4,
+      "l_epi": 8,
+      "l_o": 40,
+      "speedup": 3.246039142590867
+    },
+    {
+      "baseline_ns": 3887.2,
+      "final_ns": 858.4,
+      "fp32_cycles_per_block": 8,
+      "l_epi": 8,
+      "l_o": 40,
+      "speedup": 4.528424976700839
+    },
+    {
+      "baseline_ns": 2780.0,
+      "final_ns": 1088.8,
+      "fp32_cycles_per_block": 2,
+      "l_epi": 24,
+      "l_o": 40,
+      "speedup": 2.5532696546656872
+    },
+    {
+      "baseline_ns": 3330.4,
+      "final_ns": 1088.8,
+      "fp32_cycles_per_block": 4,
+      "l_epi": 24,
+      "l_o": 40,
+      "speedup": 3.0587803085966203
+    },
+    {
+      "baseline_ns": 4431.2,
+      "final_ns": 1088.8,
+      "fp32_cycles_per_block": 8,
+      "l_epi": 24,
+      "l_o": 40,
+      "speedup": 4.069801616458486
+    },
+    {
+      "baseline_ns": 2276.0,
+      "final_ns": 1072.0,
+      "fp32_cycles_per_block": 2,
+      "l_epi": 0,
+      "l_o": 100,
+      "speedup": 2.123134328358209
+    },
+    {
+      "baseline_ns": 2826.4,
+      "final_ns": 1072.0,
+      "fp32_cycles_per_block": 4,
+      "l_epi": 0,
+      "l_o": 100,
+      "speedup": 2.6365671641791044
+    },
+    {
+      "baseline_ns": 3927.2,
+      "final_ns": 1072.0,
+      "fp32_cycles_per_block": 8,
+      "l_epi": 0,
+      "l_o": 100,
+      "speedup": 3.6634328358208954
+    },
+    {
+      "baseline_ns": 2572.0,
+      "final_ns": 1194.4,
+      "fp32_cycles_per_block": 2,
+      "l_epi": 8,
+      "l_o": 100,
+      "speedup": 2.1533824514400535
+    },
+    {
+      "baseline_ns": 3122.4,
+      "final_ns": 1194.4,
+      "fp32_cycles_per_block": 4,
+      "l_epi": 8,
+      "l_o": 100,
+      "speedup": 2.614199598124581
+    },
+    {
+      "baseline_ns": 4223.2,
+      "final_ns": 1194.4,
+      "fp32_cycles_per_block": 8,
+      "l_epi": 8,
+      "l_o": 100,
+      "speedup": 3.5358338914936365
+    },
+    {
+      "baseline_ns": 3116.0,
+      "final_ns": 1424.8,
+      "fp32_cycles_per_block": 2,
+      "l_epi": 24,
+      "l_o": 100,
+      "speedup": 2.1869736103312745
+    },
+    {
+      "baseline_ns": 3666.4,
+      "final_ns": 1424.8,
+      "fp32_cycles_per_block": 4,
+      "l_epi": 24,
+      "l_o": 100,
+      "speedup": 2.5732734418865806
+    },
+    {
+      "baseline_ns": 4767.2,
+      "final_ns": 1424.8,
+      "fp32_cycles_per_block": 8,
+      "l_epi": 24,
+      "l_o": 100,
+      "speedup": 3.3458731049971924
+    }
+  ],
+  "single_aie": [
+    {
+      "ideal_utilisation": 0.2222222222222222,
+      "paper_ns": 31.2,
+      "predicted_cycles": 72,
+      "predicted_ns": 57.6,
+      "shape": [
+        16,
+        16,
+        16
+      ]
+    },
+    {
+      "ideal_utilisation": 0.5517241379310345,
+      "paper_ns": 129.6,
+      "predicted_cycles": 232,
+      "predicted_ns": 185.6,
+      "shape": [
+        32,
+        32,
+        32
+      ]
+    },
+    {
+      "ideal_utilisation": 0.7757575757575758,
+      "paper_ns": 868.0,
+      "predicted_cycles": 1320,
+      "predicted_ns": 1056.0,
+      "shape": [
+        64,
+        64,
+        64
+      ]
+    },
+    {
+      "ideal_utilisation": 0.36363636363636365,
+      "paper_ns": 45.6,
+      "predicted_cycles": 88,
+      "predicted_ns": 70.4,
+      "shape": [
+        8,
+        32,
+        32
+      ]
+    },
+    {
+      "ideal_utilisation": 0.64,
+      "paper_ns": 123.2,
+      "predicted_cycles": 200,
+      "predicted_ns": 160.0,
+      "shape": [
+        8,
+        64,
+        64
+      ]
+    },
+    {
+      "ideal_utilisation": 0.8311688311688312,
+      "paper_ns": 438.4,
+      "predicted_cycles": 616,
+      "predicted_ns": 492.8,
+      "shape": [
+        8,
+        128,
+        128
+      ]
+    }
+  ],
+  "synthetic_mean_speedup": 1.4167684517558317,
+  "synthetic_mlps": [
+    {
+      "cascade_ns": 223.2,
+      "dma_ns": 280.0,
+      "layers": 2,
+      "size": 32,
+      "speedup_cascade_vs_dma": 1.2544802867383513
+    },
+    {
+      "cascade_ns": 346.4,
+      "dma_ns": 516.8,
+      "layers": 4,
+      "size": 32,
+      "speedup_cascade_vs_dma": 1.491916859122402
+    },
+    {
+      "cascade_ns": 592.8,
+      "dma_ns": 990.4,
+      "layers": 8,
+      "size": 32,
+      "speedup_cascade_vs_dma": 1.670715249662618
+    },
+    {
+      "cascade_ns": 839.2,
+      "dma_ns": 1464.0,
+      "layers": 12,
+      "size": 32,
+      "speedup_cascade_vs_dma": 1.744518589132507
+    },
+    {
+      "cascade_ns": 504.0,
+      "dma_ns": 579.2,
+      "layers": 2,
+      "size": 64,
+      "speedup_cascade_vs_dma": 1.1492063492063493
+    },
+    {
+      "cascade_ns": 825.6,
+      "dma_ns": 1051.2,
+      "layers": 4,
+      "size": 64,
+      "speedup_cascade_vs_dma": 1.2732558139534884
+    },
+    {
+      "cascade_ns": 1468.8,
+      "dma_ns": 1995.2,
+      "layers": 8,
+      "size": 64,
+      "speedup_cascade_vs_dma": 1.3583877995642701
+    },
+    {
+      "cascade_ns": 2112.0,
+      "dma_ns": 2939.2,
+      "layers": 12,
+      "size": 64,
+      "speedup_cascade_vs_dma": 1.3916666666666666
+    }
+  ],
+  "variant": "latency_model",
+  "worked_example_32cube": {
+    "cascade_cycles_paper_arithmetic": 48,
+    "dma_cycles_paper_arithmetic": 288,
+    "speedup": 6.0
+  }
+}

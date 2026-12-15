@@ -1,0 +1,41 @@
+{
+  "checkpoint_role": "transformer_teacher",
+  "counts": {
+    "test": 22500,
+    "train": 135000,
+    "val": 22500
+  },
+  "device": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "macs": 59032064,
+  "metrics": {
+    "accuracy": 0.8612888888888889,
+    "hbb_vs_qcd": {
+      "auc": 0.9898325422222222,
+      "n_background": 7500,
+      "n_signal": 7500,
+      "rejection_at_30pct": 3750.0,
+      "rejection_at_50pct": 416.6666666666667
+    },
+    "hcc_vs_qcd": {
+      "auc": 0.9568706133333333,
+      "n_background": 7500,
+      "n_signal": 7500,
+      "rejection_at_30pct": 234.375,
+      "rejection_at_50pct": 72.81553398058253
+    }
+  },
+  "parameters": 565891,
+  "train_losses": [
+    0.702986506801663,
+    0.6434984929633863,
+    0.49560562284155324,
+    0.4028155258433385,
+    0.3770501408161539,
+    0.3631603520250682,
+    0.3494355797090314,
+    0.33942754679557047,
+    0.332801893692125,
+    0.32890158157908556
+  ],
+  "variant": "teacher"
+}

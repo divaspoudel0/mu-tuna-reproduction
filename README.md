@@ -1,132 +1,81 @@
-# Reproduction of arXiv:2612.06529 — μ-TUNA on AMD ACAP for ultrafast jet tagging
+# Reproducing a fast jet-tagging paper (arXiv:2612.06529)
 
-Claim-by-claim software reproduction of *Algorithm-Hardware Co-Design on AMD
-ACAP for Ultrafast AI Inference for Particle Detectors* (arXiv:2612.06529).
+This project re-runs the main claims of a paper about very fast AI for
+particle detectors.
 
-The paper's central hardware results were measured on an AMD Versal VEK280
-ACAP board (AIE-ML array, 1.25 GHz AIE clock). No VEK280 is available for this
-reproduction, so hardware claims are tested through the paper's own
-analytical latency model and software claims are tested directly by training.
-The reproduction therefore separates two kinds of evidence:
+The paper builds a small neural network that identifies jets (sprays of
+particles from collisions) and runs it on a special chip fast enough for
+real-time use: 840 nanoseconds per jet. It claims that several optimizations
+— using fewer particles per jet, lower-precision arithmetic, and training
+help from a larger model — keep the accuracy almost unchanged while making
+the model much faster.
 
-1. **Software claims tested directly** — DeepSets jet tagging on JetClass
-   (Hbb / Hcc vs QCD): the §7.1 baseline, particle-count scan (§7.3), INT8
-   quantization (§7.2), and knowledge-distillation co-design (§7.5–7.6),
-   scored by background rejection at 50% signal efficiency.
-2. **Hardware claims tested through the paper's own analytical model** —
-   §5 equations (1)–(5) are re-implemented, the §3.2 worked example
-   (288 → 48 cycles) is checked exactly, and cascade-vs-DMA and
-   baseline-vs-final latency predictions are compared with the paper's
-   reported speedups under a sensitivity sweep of the overhead constants
-   the paper does not tabulate numerically.
+We cannot test the chip itself (we do not have that hardware). So we test
+two things:
 
-## Outcomes (headline numbers)
+1. The software claims, by training the models ourselves on real data.
+2. The speed claims, using the paper's own speed formula, re-implemented
+   from scratch.
 
-Observed on the JetClass subset described below (test split 7,500 jets/class,
-single seed; full tables in `results/SUMMARY.md`):
+## What we found
 
-- **Particles:** 64/jet matches 128 (Hbb rejection@50% 49.3 vs 49.0, Hcc 25.8
-  vs 24.8); 32/jet degrades Hbb to 0.84× — the paper's §7.3 thresholds reproduce.
-- **Quantization:** INT8 QAT is within 2% of FP32 (Hbb 1.02×, Hcc 0.98×);
-  PTQ INT2 collapses to chance — the paper's §7.2 finding reproduces.
-- **Distillation:** KD+QAT vs no-KD FP32 is Hbb 1.03× but Hcc 0.89×
-  (paper Fig. 17: 1.01/0.98) — reproduced for Hbb, not for Hcc.
-- **Latency model:** §3.2 worked example exact (288→48 cycles, 6×);
-  synthetic cascade-vs-DMA mean 1.42× (paper ablation 1.4×); final INT8 64p
-  predicted 858 ns vs paper 840 ns — but baseline→final speedup is only
-  3.2× vs the paper's ~15×, the one headline claim that does not reproduce
-  from the published model equations.
+| Claim in the paper | What we found |
+| --- | --- |
+| Using 64 particles per jet is as good as 128 | True. Accuracy was the same, with half the computation. |
+| Using only 32 particles starts to hurt | True. Results dropped, mainly for one jet type (about 16% worse). |
+| INT8 arithmetic (low precision) barely hurts accuracy | True. Within about 2% of full precision. Very low precision (2-bit) failed completely. |
+| Training help from a larger model (distillation) improves the small model | Mixed. It helped one jet type (+3%) and hurt the other (−11%). |
+| The tuned model is about 15× faster than the starting model | Not reproduced. Our speed model gives about 3×. The paper's starting point seems to include costs its formula does not describe. |
+| The speed formula predicts the tuned model at 840 ns | Close. We predict 858 ns. |
 
-## Architecture
+The main lesson: the accuracy tricks really work and are easy to copy.
+The dramatic speed claim depends on details of the original hardware
+setup that are not fully described in the paper.
 
-Single consolidated `main` branch. Each claim was first run as its own
-experiment variant through one fixed entry point
-(`python -m mutuna_repro.cli`, variant selected in
-`src/mutuna_repro/config.py`); the variant branches were then merged into
-`main`, which contains the full code, every variant's results in
-`results/`, and the figures. Variants remain directly comparable because
-they share the same data cache, standardization and entry point.
+## How we measured quality
 
-- `data.py` — JetClass ROOT files → 17 per-particle features (pt-sorted,
-  masked, cached to a single `.npz`); stratified train/val/test splits.
-- `cli.py` — loads and standardizes tensors once (statistics from the
-  128-particle train split, then sliced per variant so every model sees
-  identical scaling), dispatches the selected variant, writes
-  `results/<variant>.json`.
-- `model.py` + `train.py` — DeepSets student, transformer teacher,
-  fake-quantization layers, and the training loops (cross-entropy,
-  distillation, QAT fine-tuning).
-- `metrics.py` — background rejection at fixed signal efficiency, AUC, accuracy.
-- `latency.py` — pure-stdlib re-implementation of the §5 overhead-aware AIE
-  latency model: mapping search under cascade-consistency and AIE-row
-  constraints, worked-example checks, synthetic/realistic sweeps, and a
-  labelled post-hoc calibration against the paper's latency anchors.
-- `plots.py` — figures generated from the results JSONs.
+We used one simple score: **background rejection at 50% signal efficiency**.
+In plain words: keep half of the jets we want, and count how many of the
+unwanted jets we successfully reject. Bigger is better.
 
-## What is reproduced, claim by claim
+## Data and models
 
-| Paper claim | Where | How tested here |
-| --- | --- | --- |
-| µ-TUNA cascade cuts inter-layer latency >1.8× vs prior ACAP frameworks (§6.3–6.4) | `src/mutuna_repro/latency.py` | Cascade vs direct-DMA ablation of the same model (the µ-TUNA-DMA comparison, 1.4× synthetic / 2.09× realistic in the paper); SSR/AIE4ML/hls4ml are not re-implemented |
-| Overhead-aware model is accurate (1.1% single-AIE, 2.94% MAPE on 153 DeepSets, §6.6) | `latency.py` | Predicted single-AIE times vs Table 2; a grid calibration fit to the paper's 12 µs → 840 ns anchors is reported separately and labelled post-hoc |
-| Global aggregation >2.8× (§6.5) | — | Not reproduced: requires AIE kernels on VEK280 |
-| INT8 quantization: mild performance loss, large speedup (§7.2) | `model.py`, `train.py` (quant variant) | FP32, post-training fake-quant INT8/INT4/INT2, and INT8 QAT fine-tuning of the same DeepSets |
-| 64 particles/jet ≈ 128 in performance; 32 starts to degrade (§7.3) | variants `particles64`, `particles32` | Same architecture trained at 128/64/32 particles; rejection compared on the same test split |
-| KD from ParT + QAT recovers performance, within 5% of FP32 (§7.5) | variant `kd_final` | Teacher is a smaller transformer trained on the same subset (ParT itself is not retrained); student is pretrained with distillation, then INT8-QAT fine-tuned at 10× lower LR |
-| Final model: 840 ns, ~15× below the 12 µs baseline at unchanged performance; rejection within 4–6× of offline transformers (§7.6) | variants `baseline`, `kd_final`, `teacher`; `latency.py` | Rejection: student vs transformer teacher trained on identical data (ratio, not the paper's absolute numbers). Latency: analytical model only |
+- **Data:** the JetClass dataset from CERN, a public collection of simulated
+  jets. We used three jet types (QCD, Hbb, Hcc), 60,000 jets of each type:
+  45,000 for training, 7,500 for checking, 7,500 for final testing.
+  (The paper used far more data; we used a smaller slice so the work fits
+  comfortably on one GPU.)
+- **Student model:** a small DeepSets network — the same size as the
+  paper's, about 13,000 parameters.
+- **Teacher model:** a transformer (the same family as the paper's large
+  reference model, but smaller), used only for the distillation test.
+- Each jet is described by its particles (up to 128). We tested keeping
+  the 128, 64, or 32 most energetic particles.
 
-## Substitutions and scale (honest deviations)
+## Project structure
 
-- **Data**: the paper trains on the full JetClass train split (100M jets,
-  10 classes). Here a stratified subset of the official JetClass *validation*
-  file (5M jets, Zenodo 6619768) is used: 3 classes (QCD, Hbb, Hcc),
-  60,000 jets/class, split 45,000 train / 7,500 val / 7,500 test per class.
-  The output layer therefore has 3 units instead of the paper's 10; the
-  binary Hbb-vs-QCD and Hcc-vs-QCD rejections at 50% signal efficiency are
-  the same metrics the paper reports.
-- **Features**: 17 per-particle features derived from JetClass ROOT columns
-  (relative kinematics, log-pt/energy ratios, charge, particle-ID flags,
-  impact parameters). The paper's DeepSets workloads use 21 input features
-  (Table 3); the feature list is not enumerated in the paper text.
-- **Quantization**: per-tensor activation and per-output-channel weight
-  symmetric fake-quantization with straight-through gradients. The paper
-  additionally restricts requantization scales to powers of two.
-- **Teacher**: a 4-layer transformer encoder (~1–2M parameters) trained on
-  the same subset, instead of the full Particle Transformer (ParT).
-- **Latency model**: overhead constants ($L_o$, $L_{epi}$, $L_{init}$,
-  $L_{cas}$) are not given numerically in the paper, and the per-layer
-  $P_M > 2B_M$ restriction of §5.2 cannot apply to the $M{=}1$ ρ layers, so
-  partitions are restricted only by divisibility there. In Eq. (5),
-  `DATA_SIZE` is interpreted as the per-tile slice transferred on the
-  longest DMA connection (tiles transfer slices in parallel), not the full
-  activation matrix. Mapping search is per-layer greedy subject to the
-  cascade-consistency condition ($A = A'$, $C = C' = 1$, with DMA fallback
-  where a cascade-consistent mapping does not exist, e.g. at the global
-  aggregation boundary); the joint tile-budget constraint
-  $\sum A_iB_iC_i \le 304$ and PLIO constraint are reported in the mappings
-  but not enforced jointly.
-- **Single-AIE / synthetic / realistic-workload measured latencies**
-  (Tables 2–4, Figs. 9–12 of the paper) require VEK280 hardware and the
-  original frameworks; only model-predicted orderings and ratios are
-  reproduced.
-
-## Layout
+Everything lives on the `main` branch. One command runs every experiment;
+the variant name selects which test runs.
 
 ```
 src/mutuna_repro/
-  config.py    variant definitions (baseline, particles64/32, quant, teacher, kd_final, latency_model)
-  data.py      JetClass ROOT -> feature arrays, stratified splits, caching
-  model.py     DeepSets, transformer teacher, fake-quantization layers
-  train.py     training loops (CE, distillation, QAT), evaluation
-  metrics.py   rejection at fixed signal efficiency, AUC, accuracy
-  latency.py   Sec.5 overhead-aware AIE latency model, worked examples, sweeps
-  plots.py     figures from results/*.json
-  cli.py       entry point: python -m mutuna_repro.cli --variant <name>
+  data.py      loads JetClass data and builds particle features
+  model.py     the networks (DeepSets, transformer) and low-precision layers
+  train.py     training loops, including distillation and INT8 fine-tuning
+  metrics.py   the rejection score described above
+  latency.py   the paper's speed formula, re-implemented for testing
+  plots.py     figures from the result files
+  cli.py       entry point
+  config.py    the list of experiments (variants)
+
+results/       one JSON file per experiment, plus figures
+results/SUMMARY.md   all numbers in one table
 ```
 
-## Running
+The flow is simple: data is loaded once and cached, each experiment trains
+or evaluates one variant, and writes its numbers to `results/`.
 
-Each variant runs through the same fixed entry point:
+## Running it
 
 ```bash
 pip install -e .
@@ -135,12 +84,23 @@ python -m mutuna_repro.cli --variant baseline
 python -m mutuna_repro.cli --variant particles64
 python -m mutuna_repro.cli --variant particles32
 python -m mutuna_repro.cli --variant quant
-python -m mutuna_repro.cli --variant kd_final   # trains/loads the transformer teacher first
+python -m mutuna_repro.cli --variant kd_final
 python -m mutuna_repro.cli --variant make_plots
 ```
 
-Results are written to `results/<variant>.json`; figures to
-`results/figures/`. Headline numbers are summarised in
-`results/SUMMARY.md`; the full claim-by-claim report (paper numbers vs
-observed numbers, sample sizes, scoring, runtimes, figures, verdicts) is
-in the project artifacts directory of the producing OpenResearch project.
+`latency_model` needs no training and finishes in seconds. The training
+runs take seconds to a minute each on a GPU.
+
+## What we did not test
+
+- The actual chip measurements in the paper (they need the AMD Versal
+  board used by the authors).
+- Comparisons against other chip frameworks mentioned in the paper.
+- The paper's exact large reference model; we trained a smaller
+  transformer on the same data instead.
+
+## More detail
+
+`results/SUMMARY.md` has every number in one table. The full report —
+paper numbers next to our numbers, claim by claim — is in the artifacts
+directory of the producing project.

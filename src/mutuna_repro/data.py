@@ -6,10 +6,12 @@ import numpy as np
 import uproot
 
 PARTICLE_COLUMNS = [
-    "part_pt",
-    "part_eta",
-    "part_phi",
+    "part_px",
+    "part_py",
+    "part_pz",
     "part_energy",
+    "part_deta",
+    "part_dphi",
     "part_charge",
     "part_isChargedHadron",
     "part_isNeutralHadron",
@@ -60,15 +62,17 @@ def build_features(table, max_particles):
     jet_eta = ak.to_numpy(table["jet_eta"]).astype(np.float32)
     jet_phi = ak.to_numpy(table["jet_phi"]).astype(np.float32)
     jet_energy = ak.to_numpy(table["jet_energy"]).astype(np.float32)
-    mask = particles["part_pt"] > 0
-    order = np.argsort(-particles["part_pt"], axis=1)
+    part_pt = np.sqrt(particles["part_px"] ** 2 + particles["part_py"] ** 2)
+    mask = part_pt > 0
+    order = np.argsort(-part_pt, axis=1)
     for name in particles:
         particles[name] = np.take_along_axis(particles[name], order, axis=1)
+    part_pt = np.take_along_axis(part_pt, order, axis=1)
     mask = np.take_along_axis(mask, order, axis=1)
-    deta = particles["part_eta"] - jet_eta[:, None]
-    dphi = wrap_phi(particles["part_phi"] - jet_phi[:, None])
+    deta = particles["part_deta"]
+    dphi = wrap_phi(particles["part_dphi"])
     delta_r = np.sqrt(deta**2 + dphi**2)
-    pt = np.clip(particles["part_pt"], 1e-6, None)
+    pt = np.clip(part_pt, 1e-6, None)
     energy = np.clip(particles["part_energy"], 1e-6, None)
     log_pt_rel = np.log(pt / np.clip(jet_pt[:, None], 1e-6, None))
     log_e_rel = np.log(energy / np.clip(jet_energy[:, None], 1e-6, None))
@@ -102,24 +106,24 @@ def class_from_member(name):
     lower = name.lower()
     if ".root" not in lower:
         return None
-    if "qcd" in lower:
-        return "QCD"
-    if "hbb" in lower:
+    if "htobb" in lower or "hbb" in lower:
         return "Hbb"
-    if "hcc" in lower:
+    if "htocc" in lower or "hcc" in lower:
         return "Hcc"
+    if "zjets" in lower or "qcd" in lower:
+        return "QCD"
     return None
 
 
 def extract_members(tar_path, classes):
-    wanted = {}
+    wanted = {name: [] for name in classes}
     with tarfile.open(tar_path, "r") as archive:
         for member in archive.getmembers():
             label = class_from_member(member.name)
-            if label is not None and label in classes and label not in wanted:
+            if label is not None and label in classes:
                 extracted = archive.extractfile(member)
                 if extracted is not None:
-                    wanted[label] = extracted.read()
+                    wanted[label].append((member.name, extracted.read()))
     return wanted
 
 
@@ -132,7 +136,7 @@ def build_dataset(tar_path, cache_path, config):
         loaded = np.load(cache_path)
         return {key: loaded[key] for key in loaded.files}
     raw_members = extract_members(tar_path, config.classes)
-    missing = [name for name in config.classes if name not in raw_members]
+    missing = [name for name in config.classes if not raw_members.get(name)]
     if missing:
         raise RuntimeError(f"Missing ROOT members for classes {missing} in {tar_path}")
     rng = np.random.default_rng(config.seed)
@@ -140,16 +144,28 @@ def build_dataset(tar_path, cache_path, config):
     all_masks = []
     all_labels = []
     for class_index, class_name in enumerate(config.classes):
-        root_path = Path(cache_path).parent / f"jetclass_val_{class_name}.root"
-        root_path.parent.mkdir(parents=True, exist_ok=True)
-        root_path.write_bytes(raw_members[class_name])
-        table = uproot.open(str(root_path))["tree"].arrays(PARTICLE_COLUMNS + JET_COLUMNS)
-        features, mask = build_features(table, config.stored_particles)
+        class_features = []
+        class_masks = []
+        for file_index, (member_name, payload) in enumerate(raw_members[class_name]):
+            root_path = Path(cache_path).parent / f"jetclass_val_{class_name}_{file_index}.root"
+            root_path.parent.mkdir(parents=True, exist_ok=True)
+            root_path.write_bytes(payload)
+            table = uproot.open(str(root_path))["tree"].arrays(PARTICLE_COLUMNS + JET_COLUMNS)
+            features, mask = build_features(table, config.stored_particles)
+            class_features.append(features)
+            class_masks.append(mask)
+            print(f"built {member_name}: {len(features)} jets")
+        features = np.concatenate(class_features, axis=0)
+        mask = np.concatenate(class_masks, axis=0)
+        del class_features
+        del class_masks
         keep = subsample_indices(len(features), config.per_class_total, rng)
         all_features.append(features[keep])
         all_masks.append(mask[keep])
         labels = np.full(len(keep), class_index, dtype=np.int64)
         all_labels.append(labels)
+        del features
+        del mask
     features = np.concatenate(all_features, axis=0)
     mask = np.concatenate(all_masks, axis=0)
     labels = np.concatenate(all_labels, axis=0)

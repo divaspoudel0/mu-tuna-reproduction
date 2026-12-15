@@ -39,16 +39,19 @@ single seed; full tables in `results/SUMMARY.md`):
 
 ## Architecture
 
-One experiment branch per claim, all sharing one fixed entry point
-(`python -m mutuna_repro.cli`, no arguments): each branch differs only in the
-default variant in `src/mutuna_repro/config.py`, so results are directly
-comparable across branches.
+Single consolidated `main` branch. Each claim was first run as its own
+experiment variant through one fixed entry point
+(`python -m mutuna_repro.cli`, variant selected in
+`src/mutuna_repro/config.py`); the variant branches were then merged into
+`main`, which contains the full code, every variant's results in
+`results/`, and the figures. Variants remain directly comparable because
+they share the same data cache, standardization and entry point.
 
 - `data.py` — JetClass ROOT files → 17 per-particle features (pt-sorted,
   masked, cached to a single `.npz`); stratified train/val/test splits.
 - `cli.py` — loads and standardizes tensors once (statistics from the
   128-particle train split, then sliced per variant so every model sees
-  identical scaling), dispatches the branch's variant, writes
+  identical scaling), dispatches the selected variant, writes
   `results/<variant>.json`.
 - `model.py` + `train.py` — DeepSets student, transformer teacher,
   fake-quantization layers, and the training loops (cross-entropy,

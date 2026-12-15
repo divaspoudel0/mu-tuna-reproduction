@@ -1,0 +1,90 @@
+{
+  "config": {
+    "epochs": 8,
+    "max_particles": 64,
+    "phi": [
+      64,
+      64,
+      64
+    ],
+    "precision": "kd_qat",
+    "rho": [
+      32,
+      32
+    ],
+    "teacher": "transformer"
+  },
+  "counts": {
+    "test": 22500,
+    "train": 135000,
+    "val": 22500
+  },
+  "device": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "macs": 597088,
+  "metrics": {
+    "accuracy": 0.6909777777777778,
+    "hbb_vs_qcd": {
+      "auc": 0.9466038133333333,
+      "n_background": 7500,
+      "n_signal": 7500,
+      "rejection_at_30pct": 108.69565217391305,
+      "rejection_at_50pct": 38.860103626943
+    },
+    "hcc_vs_qcd": {
+      "auc": 0.9198980622222223,
+      "n_background": 7500,
+      "n_signal": 7500,
+      "rejection_at_30pct": 51.72413793103448,
+      "rejection_at_50pct": 22.52252252252252
+    }
+  },
+  "metrics_fp32_kd": {
+    "accuracy": 0.6907555555555556,
+    "hbb_vs_qcd": {
+      "auc": 0.9462776711111112,
+      "n_background": 7500,
+      "n_signal": 7500,
+      "rejection_at_30pct": 108.69565217391305,
+      "rejection_at_50pct": 38.860103626943
+    },
+    "hcc_vs_qcd": {
+      "auc": 0.9204293866666666,
+      "n_background": 7500,
+      "n_signal": 7500,
+      "rejection_at_30pct": 49.66887417218543,
+      "rejection_at_50pct": 21.994134897360702
+    }
+  },
+  "metrics_teacher": {
+    "accuracy": 0.8612888888888889,
+    "hbb_vs_qcd": {
+      "auc": 0.9898325422222222,
+      "n_background": 7500,
+      "n_signal": 7500,
+      "rejection_at_30pct": 3750.0,
+      "rejection_at_50pct": 416.6666666666667
+    },
+    "hcc_vs_qcd": {
+      "auc": 0.9568706133333333,
+      "n_background": 7500,
+      "n_signal": 7500,
+      "rejection_at_30pct": 234.375,
+      "rejection_at_50pct": 72.81553398058253
+    }
+  },
+  "parameters": 12707,
+  "runtime_seconds": 21.642138242721558,
+  "seed": 17,
+  "train_losses": [
+    1.0448979791818243,
+    0.7562686780636961,
+    0.7113023452234991,
+    0.686541170333371,
+    0.6742648604241285,
+    0.667207379910079,
+    0.6627871082587675,
+    0.6609976255532467
+  ],
+  "train_seconds": 17.9571795463562,
+  "variant": "kd_final"
+}
